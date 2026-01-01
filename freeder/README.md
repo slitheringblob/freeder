@@ -1,70 +1,64 @@
-# Getting Started with Create React App
+# Freeder
 
-This project was bootstrapped with [Create React App](https://github.com/facebook/create-react-app).
+Freeder is a lightweight FastAPI-powered RSS feed reader. It keeps a simple
+list of sources you control, fetches the latest stories on demand, and renders
+everything with plain server-side HTML.
 
-## Available Scripts
+## Features
 
-In the project directory, you can run:
+- Sidebar navigation with dedicated **Feeds** and **Sources** pages
+- Add or remove RSS/Atom sources with a quick form
+- Refresh action is available on both pages and re-fetches every source
+- Status badges show when feeds were last refreshed and when a story last updated
+- Minimal UI with zero JavaScript frameworks
+- Sources persisted locally in `data/sources.json`, so your list survives restarts
 
-### `npm start`
+## Getting started
 
-Runs the app in the development mode.\
-Open [http://localhost:3000](http://localhost:3000) to view it in the browser.
+```bash
+python -m venv .venv
+source .venv/bin/activate
+pip install -r freeder/requirements.txt
 
-The page will reload if you make edits.\
-You will also see any lint errors in the console.
+# Run from the repository root
+uvicorn freeder.app:app --reload
 
-### `npm test`
+# Or run from inside the freeder directory
+cd freeder
+uvicorn app:app --reload
+```
 
-Launches the test runner in the interactive watch mode.\
-See the section about [running tests](https://facebook.github.io/create-react-app/docs/running-tests) for more information.
+Visit `http://127.0.0.1:8000` and you'll land on the **Feeds** page. Switch to
+the **Sources** page via the sidebar to add or remove feeds. The "Refresh"
+button at the top of either page forces a fresh pull from every saved source
+and sorts the combined headlines by published date.
 
-### `npm run build`
+### Managing sources manually
 
-Builds the app for production to the `build` folder.\
-It correctly bundles React in production mode and optimizes the build for the best performance.
+Sources are stored in `freeder/data/sources.json`. Each entry is a simple JSON
+object with a `label` and `url` field. You can edit this file directly if you
+prefer, but changes made through the UI are persisted automatically.
 
-The build is minified and the filenames include the hashes.\
-Your app is ready to be deployed!
+## Project layout
 
-See the section about [deployment](https://facebook.github.io/create-react-app/docs/deployment) for more information.
+```
+freeder/
+├── app.py               # FastAPI app, routes, feed logic
+├── data/
+│   ├── sources.json     # Persistent list of RSS sources
+│   └── state.json       # Tracks last refresh + latest story timestamp
+├── templates/
+│   ├── base.html        # Shared layout + sidebar
+│   ├── feeds.html       # Feed list view
+│   └── sources.html     # Source management view
+└── requirements.txt     # Python dependencies
+```
 
-### `npm run eject`
+## Notes
 
-**Note: this is a one-way operation. Once you `eject`, you can’t go back!**
-
-If you aren’t satisfied with the build tool and configuration choices, you can `eject` at any time. This command will remove the single build dependency from your project.
-
-Instead, it will copy all the configuration files and the transitive dependencies (webpack, Babel, ESLint, etc) right into your project so you have full control over them. All of the commands except `eject` will still work, but they will point to the copied scripts so you can tweak them. At this point you’re on your own.
-
-You don’t have to ever use `eject`. The curated feature set is suitable for small and middle deployments, and you shouldn’t feel obligated to use this feature. However we understand that this tool wouldn’t be useful if you couldn’t customize it when you are ready for it.
-
-## Learn More
-
-You can learn more in the [Create React App documentation](https://facebook.github.io/create-react-app/docs/getting-started).
-
-To learn React, check out the [React documentation](https://reactjs.org/).
-
-### Code Splitting
-
-This section has moved here: [https://facebook.github.io/create-react-app/docs/code-splitting](https://facebook.github.io/create-react-app/docs/code-splitting)
-
-### Analyzing the Bundle Size
-
-This section has moved here: [https://facebook.github.io/create-react-app/docs/analyzing-the-bundle-size](https://facebook.github.io/create-react-app/docs/analyzing-the-bundle-size)
-
-### Making a Progressive Web App
-
-This section has moved here: [https://facebook.github.io/create-react-app/docs/making-a-progressive-web-app](https://facebook.github.io/create-react-app/docs/making-a-progressive-web-app)
-
-### Advanced Configuration
-
-This section has moved here: [https://facebook.github.io/create-react-app/docs/advanced-configuration](https://facebook.github.io/create-react-app/docs/advanced-configuration)
-
-### Deployment
-
-This section has moved here: [https://facebook.github.io/create-react-app/docs/deployment](https://facebook.github.io/create-react-app/docs/deployment)
-
-### `npm run build` fails to minify
-
-This section has moved here: [https://facebook.github.io/create-react-app/docs/troubleshooting#npm-run-build-fails-to-minify](https://facebook.github.io/create-react-app/docs/troubleshooting#npm-run-build-fails-to-minify)
+- Feed parsing uses `feedparser`; make sure outbound HTTP requests are allowed
+  in your environment when refreshing feeds.
+- Validation is intentionally simple. If you try to add a duplicate URL or an
+  invalid feed, a helpful message will appear above the form.
+- Timestamp badges use UTC. `data/state.json` is safe to delete if you want to
+  reset the tracking data.

@@ -1,0 +1,83 @@
+{% extends "base.html" %}
+
+{% block title %}Sources · Freeder{% endblock %}
+
+{% block main_header %}
+  <div>
+    <h1>Sources</h1>
+    <p>Create, edit, or prune the feeds you care about.</p>
+  </div>
+  <form class="refresh-form" method="post" action="/refresh">
+    <input type="hidden" name="view" value="sources" />
+    <button type="submit">Refresh Feeds</button>
+  </form>
+{% endblock %}
+
+{% block body %}
+  {% if message %}
+  <div class="alert success">{{ message }}</div>
+  {% endif %}
+  {% if errors %}
+  <div class="alert error">
+    <ul>
+      {% for error in errors %}
+      <li>{{ error }}</li>
+      {% endfor %}
+    </ul>
+  </div>
+  {% endif %}
+
+  <div class="status-row">
+    <div class="status-chip">
+      <span>Last refreshed</span>
+      <strong>{{ last_refreshed_display }}</strong>
+    </div>
+    <div class="status-chip">
+      <span>Last updated</span>
+      <strong>{{ last_updated_display }}</strong>
+    </div>
+  </div>
+
+  <section class="card">
+    <h2 style="margin-top: 0">Add Source</h2>
+    <form method="post" action="/sources/add">
+      <div class="form-grid">
+        <label>
+          Display Name
+          <input type="text" name="label" placeholder="TechCrunch" required />
+        </label>
+        <label>
+          RSS or Atom URL
+          <input type="url" name="url" placeholder="https://example.com/feed" required />
+        </label>
+      </div>
+      <div style="margin-top: 1rem">
+        <button type="submit">Save Source</button>
+      </div>
+    </form>
+  </section>
+
+  <section class="card">
+    <h2 style="margin-top: 0">Saved Sources</h2>
+    {% if sources %}
+    <ul class="source-list">
+      {% for source in sources %}
+      <li class="source-item">
+        <header>
+          <div>
+            <strong>{{ source.label }}</strong>
+          </div>
+          <form method="post" action="/sources/remove">
+            <input type="hidden" name="url" value="{{ source.url }}" />
+            <button type="submit" class="danger">Remove</button>
+          </form>
+        </header>
+        <div class="source-url">{{ source.url }}</div>
+      </li>
+      {% endfor %}
+    </ul>
+    {% else %}
+    <p>No sources yet. Add your first feed above.</p>
+    {% endif %}
+  </section>
+{% endblock %}

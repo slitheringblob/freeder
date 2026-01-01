@@ -1,0 +1,63 @@
+{% extends "base.html" %}
+
+{% block title %}Feeds · Freeder{% endblock %}
+
+{% block main_header %}
+  <div>
+    <h1>Latest Stories</h1>
+    <p>Tracking {{ sources|length }} source{{ sources|length == 1 and '' or 's' }}.</p>
+  </div>
+  <form class="refresh-form" method="post" action="/refresh">
+    <input type="hidden" name="view" value="feeds" />
+    <button type="submit">Refresh Feeds</button>
+  </form>
+{% endblock %}
+
+{% block body %}
+  {% if message %}
+  <div class="alert success">{{ message }}</div>
+  {% endif %}
+  {% if errors %}
+  <div class="alert error">
+    <ul>
+      {% for error in errors %}
+      <li>{{ error }}</li>
+      {% endfor %}
+    </ul>
+  </div>
+  {% endif %}
+
+  <div class="status-row">
+    <div class="status-chip">
+      <span>Last refreshed</span>
+      <strong>{{ last_refreshed_display }}</strong>
+    </div>
+    <div class="status-chip">
+      <span>Last updated</span>
+      <strong>{{ last_updated_display }}</strong>
+    </div>
+  </div>
+
+  <section class="card">
+    <h2 style="margin-top: 0">Feed Items</h2>
+    {% if entries %}
+    <ul class="feed-list">
+      {% for entry in entries %}
+      <li class="feed-item">
+        <h3>
+          <a href="{{ entry.link }}" target="_blank" rel="noopener">{{ entry.title }}</a>
+        </h3>
+        <div class="feed-meta">
+          {{ entry.source }} • {{ entry.published_display }}
+        </div>
+        {% if entry.summary %}
+        <p class="feed-summary">{{ entry.summary }}</p>
+        {% endif %}
+      </li>
+      {% endfor %}
+    </ul>
+    {% else %}
+    <p>No feeds yet. Add sources and refresh to fetch stories.</p>
+    {% endif %}
+  </section>
+{% endblock %}
