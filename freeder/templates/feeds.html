@@ -13,6 +13,17 @@
   </form>
 {% endblock %}
 
+{% block layout_toggles %}
+  <button
+    type="button"
+    class="ghost-button"
+    data-collapse="reader"
+    aria-pressed="false"
+  >
+    Toggle Reader
+  </button>
+{% endblock %}
+
 {% block body %}
   {% if message %}
   <div class="alert success">{{ message }}</div>
@@ -39,25 +50,62 @@
   </div>
 
   <section class="card">
-    <h2 style="margin-top: 0">Feed Items</h2>
+    <h2 style="margin-top: 0">Inbox</h2>
     {% if entries %}
-    <ul class="feed-list">
-      {% for entry in entries %}
-      <li class="feed-item">
-        <h3>
-          <a href="{{ entry.link }}" target="_blank" rel="noopener">{{ entry.title }}</a>
-        </h3>
-        <div class="feed-meta">
-          {{ entry.source }} • {{ entry.published_display }}
-        </div>
-        {% if entry.summary %}
-        <p class="feed-summary">{{ entry.summary }}</p>
-        {% endif %}
-      </li>
-      {% endfor %}
-    </ul>
+    <div class="feed-layout" data-initial="{{ initial_token }}">
+      <div class="feed-list-panel" role="listbox" aria-label="Latest feed entries">
+        {% for section in day_sections %}
+        <div class="day-divider">{{ section.label }}</div>
+        {% for entry in section.entries %}
+        <button type="button" class="message-row" data-entry="{{ entry.token }}">
+          <span class="source">{{ entry.source }}</span>
+          <span class="title" title="{{ entry.title }}">{{ entry.title }}</span>
+          <span class="time">{{ entry.published_display }}</span>
+        </button>
+        {% endfor %}
+        {% endfor %}
+      </div>
+      <div class="feed-detail">
+        {% for entry in entries %}
+        <article class="detail-panel" data-entry="{{ entry.token }}">
+          <p class="detail-meta">{{ entry.source }} • {{ entry.published_display }}</p>
+          <h2>{{ entry.title }}</h2>
+          {% if entry.summary %}
+          <p>{{ entry.summary }}</p>
+          {% else %}
+          <p class="detail-empty">No summary provided.</p>
+          {% endif %}
+          <a class="detail-link" href="{{ entry.link }}" target="_blank" rel="noopener">
+            Open original article ↗
+          </a>
+        </article>
+        {% endfor %}
+      </div>
+    </div>
     {% else %}
     <p>No feeds yet. Add sources and refresh to fetch stories.</p>
     {% endif %}
   </section>
+
+  {% if entries %}
+  <script>
+    (function () {
+      const inbox = document.querySelector('.feed-layout');
+      if (!inbox) return;
+      const rows = inbox.querySelectorAll('.message-row');
+      const panels = inbox.querySelectorAll('.detail-panel');
+      const activate = (token) => {
+        rows.forEach((row) => row.classList.toggle('active', row.dataset.entry === token));
+        panels.forEach((panel) => panel.classList.toggle('active', panel.dataset.entry === token));
+      };
+      const initialToken = inbox.dataset.initial || (rows[0] && rows[0].dataset.entry);
+      if (initialToken) {
+        activate(initialToken);
+      }
+      rows.forEach((row) => {
+        row.addEventListener('click', () => activate(row.dataset.entry));
+      });
+    })();
+  </script>
+  {% endif %}
 {% endblock %}

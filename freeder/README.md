@@ -6,11 +6,11 @@ everything with plain server-side HTML.
 
 ## Features
 
-- Sidebar navigation with dedicated **Feeds** and **Sources** pages
+- Sidebar navigation with dedicated **Feeds** and **Sources** pages (collapsible)
+- Inbox-style feed view that groups stories by day and previews the selected item
 - Add or remove RSS/Atom sources with a quick form
 - Refresh action is available on both pages and re-fetches every source
 - Status badges show when feeds were last refreshed and when a story last updated
-- Minimal UI with zero JavaScript frameworks
 - Sources persisted locally in `data/sources.json`, so your list survives restarts
 
 ## Getting started
@@ -23,9 +23,8 @@ pip install -r freeder/requirements.txt
 # Run from the repository root
 uvicorn freeder.app:app --reload
 
-# Or run from inside the freeder directory
-cd freeder
-uvicorn app:app --reload
+# Or run the module directly
+python -m freeder.app
 ```
 
 Visit `http://127.0.0.1:8000` and you'll land on the **Feeds** page. Switch to
@@ -43,10 +42,16 @@ prefer, but changes made through the UI are persisted automatically.
 
 ```
 freeder/
-├── app.py               # FastAPI app, routes, feed logic
+├── app.py               # FastAPI bootstrap that mounts routers
 ├── data/
 │   ├── sources.json     # Persistent list of RSS sources
 │   └── state.json       # Tracks last refresh + latest story timestamp
+├── routes/
+│   └── ui.py            # FastAPI routes + render helpers
+├── services/
+│   ├── feed.py          # Feed aggregation + grouping helpers
+│   ├── state.py         # Timestamp persistence helpers
+│   └── store.py         # Source persistence helpers
 ├── templates/
 │   ├── base.html        # Shared layout + sidebar
 │   ├── feeds.html       # Feed list view
@@ -62,3 +67,5 @@ freeder/
   invalid feed, a helpful message will appear above the form.
 - Timestamp badges use UTC. `data/state.json` is safe to delete if you want to
   reset the tracking data.
+- A few lines of vanilla JS power the inbox selection so that the detail
+  preview updates without refreshing the page.

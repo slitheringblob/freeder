@@ -106,6 +106,24 @@
         flex-direction: column;
         gap: 1.5rem;
       }
+      .layout-toggles {
+        display: flex;
+        gap: 0.75rem;
+        flex-wrap: wrap;
+      }
+      .ghost-button {
+        background: rgba(15, 23, 42, 0.08);
+        color: #0f172a;
+        border: none;
+        border-radius: 0.5rem;
+        padding: 0.5rem 0.9rem;
+        cursor: pointer;
+        font-size: 0.95rem;
+      }
+      .ghost-button[aria-pressed="true"] {
+        background: rgba(37, 99, 235, 0.15);
+        color: #1d4ed8;
+      }
       .status-row {
         display: flex;
         flex-wrap: wrap;
@@ -161,6 +179,114 @@
         padding: 0;
         margin: 0;
         list-style: none;
+      }
+      .feed-layout {
+        display: grid;
+        grid-template-columns: minmax(260px, 360px) minmax(0, 1fr);
+        gap: 1.5rem;
+      }
+      .feed-list-panel {
+        border: 1px solid #e2e8f0;
+        border-radius: 0.9rem;
+        background: #f8fafc;
+        overflow: hidden;
+      }
+      .day-divider {
+        padding: 0.65rem 1rem;
+        font-size: 0.85rem;
+        text-transform: uppercase;
+        letter-spacing: 0.08em;
+        color: #475569;
+        background: #e2e8f0;
+      }
+      .message-row {
+        width: 100%;
+        border: none;
+        border-bottom: 1px solid #e2e8f0;
+        background: transparent;
+        padding: 0.85rem 1rem;
+        display: grid;
+        grid-template-columns: 0.8fr 1fr;
+        grid-template-rows: auto auto;
+        gap: 0.35rem 0.75rem;
+        text-align: left;
+        cursor: pointer;
+      }
+      .message-row:last-child {
+        border-bottom: none;
+      }
+      .message-row .source {
+        font-weight: 600;
+        color: #0f172a;
+      }
+      .message-row .title {
+        color: #1f2933;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+      }
+      .message-row .time {
+        grid-column: span 2;
+        font-size: 0.85rem;
+        color: #64748b;
+      }
+      .message-row.active,
+      .message-row:focus-visible {
+        outline: none;
+        background: #e0edff;
+      }
+      .feed-detail {
+        border: 1px solid #e2e8f0;
+        border-radius: 0.9rem;
+        background: #fff;
+        padding: 1.5rem;
+        min-height: 320px;
+        position: relative;
+      }
+      .detail-panel {
+        display: none;
+        flex-direction: column;
+        gap: 0.85rem;
+      }
+      .detail-panel.active {
+        display: flex;
+      }
+      .detail-meta {
+        color: #475569;
+        font-size: 0.9rem;
+      }
+      .detail-panel h2 {
+        margin: 0;
+        font-size: 1.5rem;
+      }
+      .detail-panel a.detail-link {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.4rem;
+        width: fit-content;
+        background: #111827;
+        padding: 0.55rem 1rem;
+        border-radius: 0.45rem;
+        color: #fff;
+        text-decoration: none;
+      }
+      .detail-empty {
+        color: #475569;
+        font-style: italic;
+      }
+      body.sidebar-collapsed .sidebar {
+        transform: translateX(-105%);
+        opacity: 0;
+        pointer-events: none;
+      }
+      body.sidebar-collapsed main {
+        padding-left: 1.5rem;
+      }
+      body.reader-collapsed .feed-detail {
+        display: none;
+      }
+      body.reader-collapsed .feed-layout {
+        grid-template-columns: minmax(260px, 1fr);
       }
       .feed-item,
       .source-item {
@@ -225,6 +351,15 @@
           align-items: center;
           gap: 1rem;
         }
+        .feed-layout {
+          grid-template-columns: 1fr;
+        }
+        .message-row {
+          grid-template-columns: 1fr;
+        }
+        .message-row .time {
+          grid-column: 1;
+        }
         nav {
           flex-direction: row;
           gap: 0.5rem;
@@ -268,10 +403,35 @@
         <div class="page-header">
           {% block main_header %}{% endblock %}
         </div>
+        <div class="layout-toggles">
+          <button
+            type="button"
+            class="ghost-button"
+            data-collapse="sidebar"
+            aria-pressed="false"
+          >
+            Toggle Sidebar
+          </button>
+          {% block layout_toggles %}{% endblock %}
+        </div>
         <div class="page-content">
           {% block body %}{% endblock %}
         </div>
       </main>
     </div>
+    <script>
+      (function () {
+        const body = document.body;
+        const mapClass = (target) =>
+          target === 'sidebar' ? 'sidebar-collapsed' : 'reader-collapsed';
+        document.querySelectorAll('[data-collapse]').forEach((button) => {
+          button.addEventListener('click', () => {
+            const className = mapClass(button.dataset.collapse);
+            const state = body.classList.toggle(className);
+            button.setAttribute('aria-pressed', String(state));
+          });
+        });
+      })();
+    </script>
   </body>
 </html>
